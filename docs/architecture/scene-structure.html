@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scene 구조 - Octopus Studio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>Scene 구조</h1>
+          <p class="lead">
+            이 프로젝트에서 Scene은 "하나의 프로그램 단위"입니다.
+            SceneBase부터 SubScene까지, 각 Scene의 역할과 계층 관계를 설명합니다.
+          </p>
+        </header>
+
+        <!-- Scene의 재정의 -->
+        <h2>Scene의 재정의</h2>
+
+        <div class="callout callout-warning">
+          <div class="callout-title">이 프로젝트에서 Scene의 의미</div>
+          <p>
+            유니티에서 Scene은 빈 공간입니다. 오브젝트를 배치하면 하나의 환경이 됩니다.
+            하지만 우리가 만드는 것은 게임이 아닙니다.
+            스테이지를 넘기듯 Scene을 전환하는 방식이 아니라,
+            <strong>하나의 Scene이 하나의 완결된 프로그램으로 동작해야 합니다.</strong>
+          </p>
+        </div>
+
+        <p>
+          따라서 이 프로젝트에서 Scene은 <strong>"하나의 프로그램 단위"</strong>로 재정의합니다.
+          Scene 전환은 스테이지 전환이 아니라 프로그램 전환입니다.
+        </p>
+        <p>
+          예를 들어 기능 레이어의 에디터 기능을 걷어내고 다른 에디터 기능으로 교체한다면,
+          스튜디오에서 다른 프로그램이 되는 것입니다.
+        </p>
+
+        <!-- Scene 목록 -->
+        <h2>Scene 목록</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Scene</th>
+              <th>레이어</th>
+              <th>역할</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SystemScene</strong></td>
+              <td><span class="badge badge-system">시스템</span></td>
+              <td>기초 기능을 초기화합니다</td>
+            </tr>
+            <tr>
+              <td><strong>AppScene</strong></td>
+              <td><span class="badge badge-program">프로그램</span></td>
+              <td>프로젝트 종속 초기화(로그인, 옵션 등). 하위 SubScene들을 관리.</td>
+            </tr>
+            <tr>
+              <td><strong>SubScene</strong></td>
+              <td><span class="badge badge-feature">기능</span></td>
+              <td>StudioScene(에디터 기능), TwinScene(런타임 기능)이 해당</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Scene 계층 -->
+        <h2>Scene 계층</h2>
+        <div class="flow-diagram">
+          SceneBase (추상 클래스)
+          │
+          └── SystemScene          시스템 레이어
+                 │
+                 └── AppScene     프로그램 레이어
+                         │
+                         ├── StudioScene   기능 레이어
+                         ├── TwinScene     기능 레이어
+                         └── OtherScenes   
+        </div>
+
+        <h3>Scene 파일 위치</h3>
+        <div class="folder-tree">
+          Scenes/
+          ├── SystemScene.scene
+          ├── AppScene.scene
+          └── SubScenes/
+              ├── StudioScene/
+              │   └── TestScenes/    <span class="highlight">← 기능 추가 시 예제 Scene 필수 포함</span>
+              └── TwinScene/
+                  └── TestScenes/    <span class="highlight">← 기능 추가 시 예제 Scene 필수 포함</span></div>
+
+        <h3>각 Scene의 책임</h3>
+        <h4>SceneBase</h4>
+        <ul>
+          <li>모든 Scene의 부모 추상 클래스</li>
+          <li>자신의 <code>AsyncContainer</code>를 소유</li>
+          <li><code>Initialize()</code>는 상위 Scene이 호출합니다. 하위에서 직접 호출은 금지입니다.</li>
+          <li><code>OnDestroy()</code>에서 컨테이너 자동 취소</li>
+        </ul>
+
+        <h4>SystemScene</h4>
+        <ul>
+          <li>프로그램 전체 생명주기의 뿌리</li>
+          <li>부모 토큰 없이 최상위 <code>AsyncContainer</code>를 생성</li>
+          <li>AppScene을 Load하고 초기화</li>
+        </ul>
+
+        <h4>AppScene</h4>
+        <ul>
+          <li>SystemScene으로부터 토큰을 받아 자신의 컨테이너 생성</li>
+          <li><code>RequestRouter</code>를 생성하고 소유</li>
+          <li>정의된 SubScene들을 Load하고 초기화</li>
+          <li>SubScene에 토큰과 RequestRouter를 전달</li>
+        </ul>
+
+        <h4>SubScene (StudioScene, TwinScene)</h4>
+        <ul>
+          <li>AppScene의 토큰과 RequestRouter를 전달받음</li>
+          <li>자신의 <code>AsyncContainer</code>를 생성</li>
+          <li>실제 사용자 기능을 포함</li>
+          <li>다른 SubScene과의 통신은 반드시 RequestRouter 경유</li>
+        </ul>
+
+        <!-- Related Pages -->
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="../lifecycle.html" class="related-card">
+              <div class="card-title">실행 흐름 &amp; 생명주기</div>
+              <div class="card-desc">이 Scene들이 실제로 어떤 순서로 초기화되는지 전체 흐름을 다룹니다.</div>
+              <span class="card-tag">필수 연관</span>
+            </a>
+            <a href="../async.html" class="related-card">
+              <div class="card-title">비동기 제어</div>
+              <div class="card-desc">SceneBase가 소유하는 AsyncContainer의 상세 동작.</div>
+              <span class="card-tag">필수 연관</span>
+            </a>
+            <a href="../communication.html" class="related-card">
+              <div class="card-title">Scene 간 통신</div>
+              <div class="card-desc">SubScene 간 통신을 담당하는 RequestRouter의 동작.</div>
+              <span class="card-tag">필수 연관</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/nav.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

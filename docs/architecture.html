@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>아키텍처 & 구조 - Octopus Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>아키텍처 &amp; 구조</h1>
+          <p class="lead">
+            프로그램의 뼈대를 이루는 설계 기준, 레이어 구조, 폴더 맵, 참조 규칙.
+            새로운 코드를 어디에 넣어야 하는지 이 문서들이 답이 되어야 합니다.
+          </p>
+        </header>
+
+        <div class="concept-grid">
+          <a href="architecture/design-principles.html" class="concept-card" style="text-decoration:none;">
+            <div class="card-number">01</div>
+            <h4>설계 기준</h4>
+            <p>쓰기 쉽고, 바꾸기 쉽고, 명확하게 정의합니다. 아키텍처를 관통하는 세 가지 핵심 가치.</p>
+          </a>
+          <a href="architecture/layers.html" class="concept-card" style="text-decoration:none;">
+            <div class="card-number">02</div>
+            <h4>레이어 개념</h4>
+            <p>시스템 · 프로그램 · 기능. 세 레이어의 역할과 에디터/런타임 기능 분리, 빌드 전략.</p>
+          </a>
+          <a href="architecture/scene-structure.html" class="concept-card" style="text-decoration:none;">
+            <div class="card-number">03</div>
+            <h4>Scene 구조</h4>
+            <p>이 프로젝트에서 Scene은 "프로그램 단위". SceneBase부터 SubScene까지.</p>
+          </a>
+          <a href="architecture/folder-map.html" class="concept-card" style="text-decoration:none;">
+            <div class="card-number">04</div>
+            <h4>폴더 구조</h4>
+            <p>Assets/ 아래 전체 폴더 맵. 레이어 → 폴더 매핑과 리소스 규칙.</p>
+          </a>
+        </div>
+
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="lifecycle.html" class="related-card">
+              <div class="card-title">실행 흐름 &amp; 생명주기</div>
+              <div class="card-desc">여기서 정의한 Scene 구조가 실제로 어떻게 초기화되는지 다룹니다.</div>
+              <span class="card-tag">다음 단계</span>
+            </a>
+            <a href="async.html" class="related-card">
+              <div class="card-title">비동기 제어</div>
+              <div class="card-desc">SceneBase가 AsyncContainer를 소유하는 구조를 상세히 다룹니다.</div>
+              <span class="card-tag">심화</span>
+            </a>
+            <a href="communication.html" class="related-card">
+              <div class="card-title">Scene 간 통신</div>
+              <div class="card-desc">참조 규칙을 지키며 Scene 간 통신하는 RequestRouter 패턴.</div>
+              <span class="card-tag">심화</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/nav.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

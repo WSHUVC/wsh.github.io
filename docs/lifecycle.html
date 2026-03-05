@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실행 흐름 & 생명주기 - Octopus Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>실행 흐름 &amp; 생명주기</h1>
+          <p class="lead">
+            프로그램이 실행되고 초기화되는 전체 흐름.
+            SystemScene에서 SubScene까지, 위에서 아래로 흐르는 초기화와 제어의 구조를 다룹니다.
+          </p>
+        </header>
+
+        <div class="toc">
+          <div class="toc-title">이 페이지에서 다루는 내용</div>
+          <ul>
+            <li><a href="#init-flow">초기화 단계</a></li>
+            <li><a href="#init-with-async">비동기 포함 초기화 흐름</a></li>
+            <li><a href="#scene-hierarchy">Scene 계층 관계</a></li>
+          </ul>
+        </div>
+
+        <!-- 초기화 단계 -->
+        <h2 id="init-flow">초기화 단계</h2>
+        <p>
+          초기화의 주체는 <code>SceneBase</code>를 상속받은 클래스들입니다.
+          따라서 책임 영역의 주체도 SceneBase 클래스들이 중심이 됩니다.
+        </p>
+
+        <div class="flow-diagram">1. 프로그램 실행
+      │
+2. SystemScene Load - 시스템 기능 초기화
+      │
+3. AppScene Load - 도메인 기능 초기화
+      │
+4. SubScenes Load - 프로그램 기능 초기화
+      │
+5. AppScene이 SubScenes 초기화</div>
+
+        <div class="callout callout-info">
+          <div class="callout-title">핵심 원칙</div>
+          <p>
+            초기화는 항상 <strong>위에서 아래로</strong> 흐릅니다.
+            하위 Scene이 스스로 초기화하지 않습니다.
+            반드시 상위 Scene이 초기화를 진행시킵니다.
+          </p>
+        </div>
+
+        <!-- 비동기 포함 초기화 흐름 -->
+        <h2 id="init-with-async">비동기 포함 초기화 흐름</h2>
+        <p>
+          초기화와 비동기 제어가 결합된 전체 흐름입니다.
+          각 Scene이 AsyncContainer를 생성하는 시점에 주목해 주세요.
+        </p>
+
+        <div class="flow-diagram">1. 프로그램 실행
+
+2. SystemScene Load
+3. SystemScene 초기화
+   └ AsyncContainer 생성 (최상위. 부모 없음.)
+     이 컨테이너가 프로그램 전체 생명주기의 뿌리가 됩니다.
+
+4. SystemScene이 AppScene을 Load
+5. AppScene 초기화
+   └ SystemScene으로부터 토큰을 받아 AsyncContainer 생성
+   └ RequestRouter 생성 (SubScene 간 통신용. AppScene이 소유.)
+
+6. AppScene에 정의된 대로 SubScenes Load
+7. AppScene이 SubScenes 초기화
+   └ 각 SubScene에 AppScene의 토큰과 RequestRouter를 전달
+   └ 각 SubScene은 전달받은 토큰으로 자신의 AsyncContainer를 생성</div>
+
+        <div class="callout callout-info">
+          <div class="callout-title">서브컨테이너</div>
+          <p>
+            Scene 내부에서 성격이 다른 비동기 작업이 섞여 있다면(예: 모델 로딩과 자동저장)
+            서브컨테이너로 분리합니다. 서브컨테이너는 부모 컨테이너에 종속되며,
+            부모가 취소되면 함께 취소됩니다.
+          </p>
+        </div>
+
+        <!-- Scene 계층 관계 -->
+        <h2 id="scene-hierarchy">Scene 계층 관계</h2>
+
+        <div class="flow-diagram">SystemScene (시스템 레이어)
+    │
+    │  토큰 전달
+    ▼
+AppScene (프로그램 레이어)
+    │
+    │  토큰 + RequestRouter 전달
+    ├──────────────┐
+    ▼              ▼
+StudioScene    TwinScene    (기능 레이어)
+(에디터 기능)  (런타임 기능)
+    │              │
+    └── XR/Core ───┘   ← 통신은 반드시 XR/Core(RequestRouter) 경유</div>
+
+        <p>
+          각 Scene은 자신의 AsyncContainer를 소유하며,
+          초기화와 비동기 제어권 모두 위에서 아래로 흘러갑니다.
+        </p>
+
+        <!-- Related Pages -->
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="architecture.html" class="related-card">
+              <div class="card-title">아키텍처 &amp; 구조</div>
+              <div class="card-desc">Scene들이 속하는 레이어 구조와 폴더 매핑을 확인합니다.</div>
+              <span class="card-tag">선행 지식</span>
+            </a>
+            <a href="async.html" class="related-card">
+              <div class="card-title">비동기 제어</div>
+              <div class="card-desc">AsyncContainer의 상세 계약, 취소 전파, AsyncTask 사용법을 다룹니다.</div>
+              <span class="card-tag">필수 연관</span>
+            </a>
+            <a href="communication.html" class="related-card">
+              <div class="card-title">Scene 간 통신</div>
+              <div class="card-desc">AppScene이 생성하는 RequestRouter의 동작 방식을 다룹니다.</div>
+              <span class="card-tag">필수 연관</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/nav.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

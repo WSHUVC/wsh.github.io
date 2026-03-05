@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>코드 작성 규칙 - Octopus Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>코드 작성 규칙</h1>
+          <p class="lead">
+            코드의 일관성을 유지하고 어느 환경에서나 동일한 코드 품질을 위해 지켜야 하는 규칙들입니다.
+          </p>
+        </header>
+
+        <div class="concept-grid">
+          <a href="coding-rules/code-convention.html" class="concept-card" style="text-decoration:none;">
+            <div class="card-number">01</div>
+            <h4>코드 컨벤션</h4>
+            <p>명명 규칙, 코드 스타일, 파일 구조. C# 코드 작성의 기본 규칙을 다룹니다.</p>
+          </a>
+          <a href="coding-rules/unity-rules.html" class="concept-card" style="text-decoration:none;">
+            <div class="card-number">02</div>
+            <h4>Unity 특수 규칙</h4>
+            <p>Unity 환경에서 C# 컨벤션과 충돌하거나 추가로 고려해야 하는 부분을 다룹니다.</p>
+          </a>
+          <a href="coding-rules/summary.html" class="concept-card" style="text-decoration:none;">
+            <div class="card-number">03</div>
+            <h4>요약 테이블</h4>
+            <p>전체 코드 작성 규칙을 한눈에 확인할 수 있는 요약 테이블입니다.</p>
+          </a>
+        </div>
+
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="architecture.html" class="related-card">
+              <div class="card-title">아키텍처 &amp; 구조</div>
+              <div class="card-desc">코드가 놓이는 위치를 결정하는 레이어 구조와 폴더 맵을 다룹니다.</div>
+              <span class="card-tag">다음 단계</span>
+            </a>
+            <a href="async.html" class="related-card">
+              <div class="card-title">비동기 제어</div>
+              <div class="card-desc">AsyncContainer와 AsyncTask의 코드 패턴을 다룹니다.</div>
+              <span class="card-tag">코드 패턴</span>
+            </a>
+            <a href="communication.html" class="related-card">
+              <div class="card-title">Scene 간 통신</div>
+              <div class="card-desc">RequestRouter를 사용하는 코드 패턴을 다룹니다.</div>
+              <span class="card-tag">코드 패턴</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/nav.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

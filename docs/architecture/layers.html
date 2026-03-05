@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>레이어 개념 - Octopus Studio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>레이어 개념</h1>
+          <p class="lead">
+            시스템 · 프로그램 · 기능.
+            스튜디오 전체 구조를 이루는 세 개의 레이어와 에디터/런타임 기능 분리, 빌드 전략.
+          </p>
+        </header>
+
+        <div class="toc">
+          <div class="toc-title">이 페이지에서 다루는 내용</div>
+          <ul>
+            <li><a href="#overview">레이어 개요</a></li>
+            <li><a href="#system">시스템 레이어</a></li>
+            <li><a href="#program">프로그램 레이어</a></li>
+            <li><a href="#feature">기능 레이어</a></li>
+            <li><a href="#studio-vs-twin">Studio인가 Twin인가?</a></li>
+            <li><a href="#build-strategy">빌드 전략</a></li>
+            <li><a href="#layer-diagram">레이어 구조도</a></li>
+          </ul>
+        </div>
+
+        <!-- 레이어 개요 -->
+        <h2 id="overview">레이어 개요</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>레이어</th>
+              <th>역할</th>
+              <th>특성</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-system">시스템</span></td>
+              <td>프로젝트 독립적인 기초 라이브러리</td>
+              <td>다른 프로젝트에서도 사용 가능. 별도 버전 관리.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-program">프로그램</span></td>
+              <td>프로젝트의 틀. 초기화, 생명주기, 기능 간 통신.</td>
+              <td>이 코드가 없으면 프로그램 자체가 실행 안 됨.</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-feature">기능</span></td>
+              <td>실제 사용자 기능. 에디터 기능과 런타임 기능으로 구분.</td>
+              <td>빼도 프로그램은 돌아가지만 기능이 줄어듭니다.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 시스템 레이어 -->
+        <h2 id="system"><span class="badge badge-system">시스템 레이어</span></h2>
+        <p>
+          가장 기본이 되는 레이어입니다. 스튜디오 개발자들을 위해 필요한 영역이며, <strong>독립적</strong>입니다.
+        </p>
+        <ul>
+          <li>다른 프로젝트에서도 사용 가능해야 합니다.</li>
+          <li>프로젝트 상관 없이 적용 가능한 기초 구조와 기능들을 포함합니다.</li>
+          <li>다른 레이어들은 이 레이어를 종속성으로 가집니다.</li>
+          <li>별도로 버전이 관리됩니다.</li>
+        </ul>
+
+        <div class="callout callout-info">
+          <div class="callout-title">판별 기준</div>
+          <p><strong>이 프로젝트가 아니더라도 쓸 수 있는가?</strong> 그렇다면 여기에 둡니다.</p>
+        </div>
+
+        <h3>예시 기능</h3>
+        <ul>
+          <li><strong>유틸리티</strong> &mdash; 확장 메서드, 자료구조, 수학 헬퍼 등</li>
+          <li><strong>범용 시스템</strong> &mdash; 이벤트, 직렬화, 로깅, 오브젝트 풀링 등</li>
+          <li><strong>SceneBase</strong> 및 Scene 생명주기 관리</li>
+        </ul>
+
+        <div class="callout callout-danger">
+          <div class="callout-title">경고</div>
+          <p>
+            이 코드에서 <code>Octopus</code>, <code>Twin</code>, <code>Studio</code> 같이
+            도메인 고유 명사가 등장하는가?
+            등장한다면 <strong>시스템 레이어가 아닙니다.</strong>
+          </p>
+        </div>
+
+        <h3>자문 체크리스트</h3>
+        <table>
+          <thead>
+            <tr><th>질문</th><th>예</th><th>아니오</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>다른 Unity 프로젝트에 복사해도 바로 쓸 수 있나?</td>
+              <td>시스템 레이어</td>
+              <td>&darr; 아래 확인</td>
+            </tr>
+            <tr>
+              <td>도메인 용어(Octopus, Twin 등)가 코드에 있나?</td>
+              <td>시스템 레이어 아님</td>
+              <td>시스템 레이어 가능</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 프로그램 레이어 -->
+        <h2 id="program"><span class="badge badge-program">프로그램 레이어</span></h2>
+        <p>
+          시스템 레이어 위에서 <strong>프로젝트의 틀을 잡는</strong> 영역입니다.
+        </p>
+        <ul>
+          <li>프로그램의 초기화, 생명주기, 하위 기능들의 관리를 담당합니다.</li>
+          <li>기능 레이어를 포함하며, 다른 레이어도 포함할 수 있습니다.</li>
+        </ul>
+
+        <div class="callout callout-info">
+          <div class="callout-title">판별 기준</div>
+          <p><strong>프로그램의 뼈대에 해당하는가? 이 코드가 없으면 프로그램 실행이 정상적이지 않게 되는가?</strong> 그렇다면 여기에 둡니다.</p>
+        </div>
+
+        <h3>예시 기능</h3>
+        <ul>
+          <li><strong>AppScene</strong> &mdash; 로그인, 프로젝트 선택 등 프로그램 초기화</li>
+          <li><strong>SubScene 관리</strong> &mdash; 하위 기능 Scene의 로딩, 전환, 해제</li>
+          <li><strong>빌드 설정</strong> &mdash; 에디터/런타임 기능의 포함 여부 결정</li>
+        </ul>
+
+        <p>
+          특정 기능(3D 편집, 관제 등)이 없어도 프로그램이 켜지고 꺼지는 것과 관련된 영역입니다.
+        </p>
+
+        <h3>자문 체크리스트</h3>
+        <table>
+          <thead>
+            <tr><th>질문</th><th>예</th><th>아니오</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>이 코드가 없으면 프로그램이 아예 실행 안 되나?</td>
+              <td>프로그램 레이어</td>
+              <td>&darr; 아래 확인</td>
+            </tr>
+            <tr>
+              <td>Scene 초기화, 전환, 생명주기와 관련 있나?</td>
+              <td>프로그램 레이어</td>
+              <td>&darr; 아래 확인</td>
+            </tr>
+            <tr>
+              <td>기능 레이어 간 통신 인프라인가?</td>
+              <td>프로그램 레이어</td>
+              <td>기능 레이어 확인</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 기능 레이어 -->
+        <h2 id="feature"><span class="badge badge-feature">기능 레이어</span></h2>
+        <p>
+          프로그램 레이어 위에서 동작하는 기능들을 묶어놓은 영역입니다.
+        </p>
+        <p>
+          예를 들어 스튜디오는 크게 두 가지 기능 레이어를 기본으로 포함하고 있습니다.
+          <ul>
+            <li>Studio Layer : 스튜디오의 에디터 기능이 포함된 레이어 입니다.</li>
+            <li>Twin Layer : 트윈을 동작시키기 위해 필요한 기능들이 포함된 레이어 입니다.</li>
+          </ul>
+        </p>
+
+        <div class="callout callout-info">
+          <div class="callout-title">판별 기준</div>
+          <p><strong>이 코드를 빼더라도 프로그램은 돌아가지만 사용자가 할 수 있는 일이 줄어드는가?</strong> 그렇다면 여기입니다.</p>
+        </div>
+
+        <h3>예시 기능</h3>
+        <table>
+          <thead>
+            <tr><th>기능</th><th>설명</th>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>3D 레이아웃</strong></td>
+              <td>오브젝트 배치 및 편집</td>
+            </tr>
+            <tr>
+              <td><strong>데이터 바인딩</strong></td>
+              <td>외부 데이터와 오브젝트 연결</td>
+            </tr>
+            <tr>
+              <td><strong>관제 연동</strong></td>
+              <td>실시간 데이터 수신 및 모니터링</td>
+            </tr>
+            <tr>
+              <td><strong>트윈 파일 I/O</strong></td>
+              <td>트윈 파일의 직렬화/역직렬화</td>
+            </tr>
+            <tr>
+              <td><strong>API 정의 및 노출</strong></td>
+              <td>트윈의 상호작용 정의와 외부 연계</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 id="studio-vs-twin">Studio인가 Twin인가?</h3>
+        <table>
+          <thead>
+            <tr><th>질문</th><th>Studio</th><th>Twin</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>트윈을 <strong>만드는</strong> 과정에서 필요한가?</td>
+              <td>O</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>트윈을 <strong>실행하는</strong> 과정에서 필요한가?</td>
+              <td></td>
+              <td>O</td>
+            </tr>
+            <tr>
+              <td>엔지니어(편집자)를 위한 기능인가?</td>
+              <td>O</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>최종사용자 / 외부 시스템을 위한 기능인가?</td>
+              <td></td>
+              <td>O</td>
+            </tr>
+          </tbody>
+        </table>
+
+
+        <!-- 레이어 구조도 -->
+        <h2 id="layer-diagram">레이어 구조도</h2>
+        <p>
+          세 레이어의 영역과 관계를 한눈에 보여주는 구조도입니다.
+          </p>
+          <p>
+          상위 레이어일수록 독립적이며, 하위 레이어는 상위 레이어를 참조할 수 있지만 그 반대는 허용되지 않습니다.
+          </p>
+          <p>
+          같은 레벨의 레이어끼리는 직접 통신이 금지되었기 때문에 반드시 상위 레이어를 경유합니다.
+        </p>
+        <!-- 빌드 전략 -->
+        <h2 id="build-strategy">빌드 전략</h2>
+
+        <div class="callout callout-success">
+          <div class="callout-title">하나의 코드베이스, 두 개의 프로그램</div>
+          <p>
+            빌드 시 에디터 기능을 제외하면 <strong>트윈플레이어</strong>가 되고,
+            런타임 기능을 제외하면 플레이모드 없는 <strong>스튜디오</strong>가 됩니다.
+            동일한 버전으로 두 프로그램 모두 빌드가 가능합니다.
+            배포 또한 같은 주기로 이루어집니다.
+          </p>
+        </div>
+
+        <div class="flow-diagram">코드베이스 (전체)
+├── XR/              ← 항상 포함
+│   └── Core/        ← 항상 포함
+├── Studio/          ← 에디터 기능
+└── Twin/            ← 런타임 기능
+
+빌드: 스튜디오   = XR(Core 포함) + Studio + Twin
+빌드: 트윈플레이어 = XR(Core 포함) + Twin
+빌드: 에디터 전용 = XR(Core 포함) + Studio</div>
+
+        <div style="text-align:center; margin-bottom:1.5rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 440" style="max-width:560px; width:100%; height:auto;">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                      markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#868e96"/>
+              </marker>
+            </defs>
+
+            <!-- 시스템 레이어 (최상단) -->
+            <rect x="40" y="20" width="520" height="80" rx="10"
+                  fill="#e7f5ff" stroke="#1971c2" stroke-width="1.5"/>
+            <text x="300" y="55" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="15" font-weight="700" fill="#1971c2">시스템 레이어</text>
+            <text x="300" y="78" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="12" fill="#495057">프로젝트 독립적인 기초 라이브러리</text>
+
+            <!-- 프로그램 레이어 (중간) -->
+            <rect x="40" y="130" width="520" height="120" rx="10"
+                  fill="#fff3bf" stroke="#e67700" stroke-width="1.5"/>
+            <text x="300" y="160" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="15" font-weight="700" fill="#e67700">프로그램 레이어</text>
+            <text x="300" y="182" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="12" fill="#495057">초기화 · 생명주기 · 기능 간 통신 중개</text>
+
+            <!-- RequestRouter -->
+            <rect x="215" y="200" width="170" height="30" rx="6"
+                  fill="#fff9db" stroke="#e67700" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="300" y="220" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="11" fill="#e67700">RequestRouter</text>
+
+            <!-- 기능 레이어 외곽 (하단) -->
+            <rect x="40" y="280" width="520" height="130" rx="10"
+                  fill="none" stroke="#2b8a3e" stroke-width="1.5"/>
+            <text x="56" y="302"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="13" font-weight="700" fill="#2b8a3e">기능 레이어</text>
+
+            <!-- Studio Layer -->
+            <rect x="60" y="310" width="230" height="80" rx="8"
+                  fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1"/>
+            <text x="175" y="342" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="14" font-weight="600" fill="#2b8a3e">Studio Layer</text>
+            <text x="175" y="364" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="11" fill="#495057">에디터 기능 (트윈을 만들 때)</text>
+
+            <!-- Twin Layer -->
+            <rect x="310" y="310" width="230" height="80" rx="8"
+                  fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1"/>
+            <text x="425" y="342" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="14" font-weight="600" fill="#2b8a3e">Twin Layer</text>
+            <text x="425" y="364" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="11" fill="#495057">런타임 기능 (트윈을 실행할 때)</text>
+
+            <!-- Studio ↔ Twin 직접 통신 금지 -->
+            <line x1="290" y1="345" x2="310" y2="345"
+                  stroke="#fa5252" stroke-width="2" stroke-dasharray="4,3"/>
+            <text x="300" y="334" text-anchor="middle"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="16" font-weight="700" fill="#fa5252">&#215;</text>
+
+            <!-- 기능 → 프로그램 의존 화살표 -->
+            <line x1="175" y1="310" x2="175" y2="250"
+                  stroke="#868e96" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <line x1="425" y1="310" x2="425" y2="250"
+                  stroke="#868e96" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- 프로그램 → 시스템 의존 화살표 -->
+            <line x1="300" y1="130" x2="300" y2="100"
+                  stroke="#868e96" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+            <!-- Studio → RequestRouter 통신 경로 -->
+            <path d="M 200 310 L 200 270 L 250 270 L 250 230"
+                  fill="none" stroke="#e67700" stroke-width="1.2" stroke-dasharray="5,4"
+                  marker-end="url(#arrow)"/>
+
+            <!-- Twin → RequestRouter 통신 경로 -->
+            <path d="M 400 310 L 400 270 L 350 270 L 350 230"
+                  fill="none" stroke="#e67700" stroke-width="1.2" stroke-dasharray="5,4"
+                  marker-end="url(#arrow)"/>
+
+            <!-- 범례 -->
+            <line x1="50" y1="435" x2="75" y2="435"
+                  stroke="#868e96" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <text x="82" y="439"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="11" fill="#868e96">의존 방향</text>
+
+            <line x1="180" y1="435" x2="205" y2="435"
+                  stroke="#e67700" stroke-width="1.2" stroke-dasharray="5,4"/>
+            <text x="212" y="439"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="11" fill="#868e96">통신 경로 (Router 경유)</text>
+
+            <line x1="380" y1="435" x2="405" y2="435"
+                  stroke="#fa5252" stroke-width="2" stroke-dasharray="4,3"/>
+            <text x="410" y="432" text-anchor="start"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="16" font-weight="700" fill="#fa5252">&#215;</text>
+            <text x="425" y="439"
+                  font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
+                  font-size="11" fill="#868e96">직접 통신 금지</text>
+          </svg>
+        </div>
+
+        <!-- Related Pages -->
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="design-principles.html" class="related-card">
+              <div class="card-title">설계 기준</div>
+              <div class="card-desc">이 레이어 구조가 어떤 가치를 지키기 위해 설계되었는지.</div>
+              <span class="card-tag">선행 지식</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/nav.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

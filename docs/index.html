@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Octopus Studio - 프로젝트 가이드</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="content">
+
+        <!-- Page Header -->
+        <header class="page-header">
+          <h1>Octopus Studio 프로젝트 가이드</h1>
+          <p class="lead">
+            디지털 트윈의 핵심 개념부터 Octopus Studio의 역할과 구조까지,
+            프로젝트에 참여하기 전에 알아야 할 모든 것을 다룹니다.
+          </p>
+        </header>
+
+        <!-- TOC -->
+        <div class="toc">
+          <div class="toc-title">이 페이지에서 다루는 내용</div>
+          <ul>
+            <li><a href="#digital-twin">디지털 트윈이란?</a></li>
+            <li><a href="#requirements">디지털 트윈에 필요한 것</a></li>
+            <li><a href="#octopus-studio">Octopus Studio</a></li>
+            <li><a href="#terminology">용어 및 개념 정리</a></li>
+            <li><a href="#capabilities">각 주체별 역할 정의</a></li>
+          </ul>
+        </div>
+
+        <!-- Section: 디지털 트윈이란? -->
+        <h2 id="digital-twin">디지털 트윈이란?</h2>
+        <p>
+          디지털 트윈 기술이 완성된 세상을 상상해봅시다.
+        </p>
+        <p>
+          모든 물리적 공장은 가상의 공장과 1:1 매칭이 되어 동기화 되어있습니다.
+          차이점은 단 하나, <strong>가상 공장은 실체를 생산하지 않는다</strong>는 것 뿐입니다.
+          그 외에는 모든 것이 현실과 동일한 환경입니다.
+        </p>
+        <p>
+          이러한 가상 현실에서 AI가 현실 데이터를 기반으로 가상 공장에서 예측합니다.
+          필요하다면 일부를 시뮬레이션 하거나 외부의 데이터도 끌어옵니다.
+          그렇게 되면 AI는 공장의 모든 과정에 있어서&mdash;
+        </p>
+        <ul>
+          <li>언제 설비의 수리가 필요한지</li>
+          <li>주요 고장 원인은 무엇인지</li>
+          <li>급하게 필요한 부품이나 원자재가 무엇이 될 것인지</li>
+        </ul>
+        <p>&mdash;를 예측합니다. AI가 공장 운영의 주체가 되는 것입니다.</p>
+
+        <p>
+          더불어서 현실적인 이유로 하지 못하는 테스트도 부담없이 가능합니다.
+          생산라인의 위치를 조금 바꾼다던지, 다관절로봇을 한대 추가해본다던지, 레일을 하나로 합쳐본다던지.
+          현실과 밀접한 연계성을 가진 환경을 원하는 만큼 수정하면서 시뮬레이션을 합니다.
+        </p>
+        <p>
+          인간처럼 일하는 AI로봇들은 이러한 가상환경에서 기초적인 학습을 진행한 후에 현실로 나오게 됩니다.
+        </p>
+        <p>
+          그리고 이 사이클은 단일 디지털트윈 환경만이 아니라 <strong>생산 전체 주기</strong>에 걸쳐서 일어납니다.
+          모든 생산 주기에 있는 가상 공장들은 서로 연합하여 가장 최적의 생산 효율을 달성해 나갈 수 있습니다.
+        </p>
+
+        <div class="callout callout-info">
+          <div class="callout-title">테슬라의 사례</div>
+          <p>
+            테슬라의 기가팩토리는 컨베이어벨트 대신 AGV(무인운반차)로 유연한 생산라인을 구축했습니다.
+            AGV는 실시간 데이터를 기본적으로 생산하므로 디지털 트윈을 활용하기 가장 좋은 환경입니다.
+            공장의 생산라인을 최적화하거나 개편할 때 부담 없는 구조가 된 것입니다.
+          </p>
+        </div>
+
+        <h3>핵심 개념 여섯 가지</h3>
+        <p>
+          디지털 트윈은 특정 기술 하나만을 이야기하는게 아니라,
+          다음 여섯 가지 주요 개념들을 묶어놓은 단어입니다.
+        </p>
+        <div class="concept-grid">
+          <div class="concept-card">
+            <div class="card-number">01</div>
+            <h4>모사</h4>
+            <p>현실과 유사한 가상 공간을 구축합니다.</p>
+          </div>
+          <div class="concept-card">
+            <div class="card-number">02</div>
+            <h4>관제</h4>
+            <p>실시간 데이터를 가상공간과 연동합니다.</p>
+          </div>
+          <div class="concept-card">
+            <div class="card-number">03</div>
+            <h4>예측</h4>
+            <p>수집된 데이터를 기반으로 미래를 예측합니다.</p>
+          </div>
+          <div class="concept-card">
+            <div class="card-number">04</div>
+            <h4>학습</h4>
+            <p>가상 환경에서 AI가 기초 학습을 진행합니다.</p>
+          </div>
+          <div class="concept-card">
+            <div class="card-number">05</div>
+            <h4>적용</h4>
+            <p>예측·학습 결과가 실제 현실로 나타납니다.</p>
+          </div>
+          <div class="concept-card">
+            <div class="card-number">06</div>
+            <h4>연합</h4>
+            <p>여러 가상 공장이 서로 연합하여 최적 효율을 달성합니다.</p>
+          </div>
+        </div>
+
+        <!-- Section: 필요한 것 -->
+        <h2 id="requirements">디지털 트윈에 필요한 것</h2>
+        <p>
+          여섯 가지 핵심 개념 중 스튜디오가 직접 담당하는 <strong>모사</strong>와 <strong>관제</strong>,
+          그리고 이후 단계를 위해 필요한 <strong>연계</strong>에 대해 다룹니다.
+        </p>
+
+        <h3>1. 가상 환경 (모사)</h3>
+        <p>
+          현실과 유사한 가상 공간을 구축하는 것. 이것이 곧 디지털 트윈의 "모사" 단계입니다.
+        </p>
+        <p>
+          왜 현실과 유사해야 하나요?
+          엔비디아가 옴니버스(레이트레이싱 기반 3D 엔진) 위에서 Isaac Sim(로봇 학습 시뮬레이터)을 돌리는 이유가 여기에 있습니다.
+        </p>
+        <div class="callout callout-warning">
+          <div class="callout-title">통제된 환경의 한계</div>
+          <p>
+            통제된 환경에서만 학습된 AI는 현실의 변수 앞에서 무력합니다.
+            광원이 달라지고, 열원이 예상과 다르고, 학습되지 않은 상황이 터집니다.
+            <strong>디지털 트윈이 AI를 위한 야생이 됩니다.</strong>
+            현실과 유사할수록 이 야생의 가치는 올라갑니다.
+          </p>
+        </div>
+
+        <h3>2. 관제</h3>
+        <p>
+          간단하게 데이터 연동이라고도 설명할 수 있습니다.
+          수집되는 데이터들을 가상공간 안에서 모니터링 하는 것인데,
+          이 관제 기능이 더 나아간다면 <strong>수집된 데이터 이상의 다른 데이터를 생산</strong>할 수도 있어야 합니다.
+        </p>
+        <p>
+          예를 들어 모터가 120만번 회전했을 경우 이 모터의 내구도가 얼마나 남았을지 같은 물리적인 데이터를 이야기하는 것입니다.
+        </p>
+
+        <h3>3. 연계</h3>
+        <p>
+          예측·학습·적용·연합 단계를 수행하기 위해 외부 프로그램과 연결하는 수단입니다.
+          다른 프로그램(AI던 다른 개발자던)이 내부를 조작할 수 있어야 합니다.
+          완성된 가상 환경은 레고블럭처럼 이리저리 조작 가능해야 합니다.
+        </p>
+        <p>
+          지금은 요즘 새로 나온 MCP 같은 개념으로 생각하면 됩니다.
+        </p>
+
+        <div class="callout callout-info">
+          <div class="callout-title">참고 &mdash; 적용 단계란?</div>
+          <p>
+            "적용"은 가상 환경에서의 예측·학습 결과가 실제 현실로 나타나는 단계를 의미합니다.
+            피지컬 AI가 가상환경에서 학습을 마치고 현실의 로봇으로 배치되는 것이 대표적인 예입니다.
+            스튜디오가 직접 담당하는 범위는 아니지만, 모사와 관제를 통해 만들어진 가상 공간이 이 단계의 기반이 됩니다.
+          </p>
+        </div>
+
+        <!-- Section: Octopus Studio -->
+        <h2 id="octopus-studio">Octopus Studio</h2>
+        <p>
+          Octopus Studio는 앞서 이야기한 모사, 관제, 연계를 가능하게 하는 <strong>에디터 프로그램</strong>입니다.
+          디지털 트윈의 시작점을 만드는 도구입니다.
+        </p>
+        <p>
+          스튜디오는 트윈을 만들어 냅니다. 그리고 누군가 트윈을 사용합니다.
+        </p>
+
+        <h3>두 개의 프로그램</h3>
+        <p>
+          스튜디오 사용자와 트윈 사용자는 다릅니다.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>만드는 주체</th>
+              <th>사용하는 주체</th>
+              <th>산출물</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>유니티</strong> (비유)</td>
+              <td>Unity Technologies</td>
+              <td>개발자 (우리)</td>
+              <td>게임/앱</td>
+            </tr>
+            <tr>
+              <td><strong>스튜디오</strong></td>
+              <td>개발자 (우리)</td>
+              <td>엔지니어</td>
+              <td>트윈</td>
+            </tr>
+            <tr>
+              <td><strong>트윈</strong></td>
+              <td>엔지니어</td>
+              <td>최종사용자 / AI</td>
+              <td>&mdash;</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          기술적으로는 스튜디오와 거의 동일하지만(스튜디오의 포크 브랜치 같은) 개념적으로 다른 프로그램입니다.
+          스튜디오는 자체 빌드를 통해 트윈을 만들어내고, 이 트윈은 트윈 플레이어를 통해 실행합니다.
+        </p>
+
+        <!-- Section: 용어 정리 -->
+        <h2 id="terminology">용어 및 개념 정리</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>용어</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Octopus Studio</strong><br>(스튜디오)</td>
+              <td>XR 센터 메인 제품. 디지털 트윈 개발을 위한 에디터.</td>
+            </tr>
+            <tr>
+              <td><strong>Octopus Twin</strong><br>(트윈)</td>
+              <td>스튜디오를 통해 만들어지는 2차 제품. 단독 실행 불가. 스튜디오 또는 트윈플레이어를 통해 실행.</td>
+            </tr>
+            <tr>
+              <td><strong>Twin Player</strong><br>(트윈 플레이어)</td>
+              <td>트윈을 실행할 수 있는 프로그램. 스튜디오에 내장되어 있으며, 독립 배포도 가능.</td>
+            </tr>
+            <tr>
+              <td><strong>Twin File</strong><br>(트윈 파일)</td>
+              <td>스튜디오 빌드의 산출물 파일. 트윈플레이어가 이 파일을 읽어 가상 환경을 재현.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Section: 역할 정의 -->
+        <h2 id="capabilities">각 주체별 역할 정의</h2>
+
+        <h3>스튜디오가 할 수 있어야 하는 것들</h3>
+        <ol>
+          <li>3D 레이아웃을 구성할 수 있어야 합니다.</li>
+          <li>3D 모델링과 실시간 데이터를 연동할 수 있어야 합니다.</li>
+          <li>3D 모델링의 동작(애니메이션)을 실시간 데이터를 통해 연결할 수 있어야 합니다.</li>
+          <li>트윈에서 가능한 상호작용(API)을 정의할 수 있어야 합니다.</li>
+          <li>트윈을 빌드할 수 있어야 합니다.</li>
+          <li>트윈을 테스트할 수 있어야 합니다.</li>
+          <li>트윈 플레이어와 별개로 동작할 수 있어야 합니다.</li>
+        </ol>
+
+        <h3>트윈에 포함 되어야 하는 것들</h3>
+        <ol>
+          <li>3D 레이아웃 구축에 충분한 데이터를 포함·참조하고 있어야 합니다.</li>
+          <li>트윈 플레이어와 연동하여 스튜디오에서 연결한 데이터들과 연결할 수 있는 데이터를 포함·참조하고 있어야 합니다.</li>
+        </ol>
+
+        <h3>트윈 플레이어가 할 수 있어야 하는 것들</h3>
+        <ol>
+          <li>트윈파일을 기반으로 환경을 포함한 3D 레이아웃을 구현할 수 있어야 합니다.</li>
+          <li>트윈파일 구조가 수정되더라도 치명적인 영향은 없어야 합니다.</li>
+          <li>트윈파일을 기반으로 자동적으로 관제시스템 연동이 가능해야 합니다.</li>
+          <li>스튜디오와 별개로 동작할 수 있어야 합니다.</li>
+          <li>외부 프로그램이 연계할 수 있도록 자신의 API 스펙을 자동으로 노출(Self-describing API)할 수 있어야 합니다.</li>
+        </ol>
+
+        <!-- Related Pages -->
+        <div class="related-pages">
+          <h3>다음으로 읽어보기</h3>
+          <div class="related-cards">
+            <a href="architecture.html" class="related-card">
+              <div class="card-title">아키텍처 &amp; 구조</div>
+              <div class="card-desc">세 개의 레이어, 폴더 구조, 참조 규칙 등 프로그램의 뼈대를 이해합니다.</div>
+              <span class="card-tag">설계 기준</span>
+            </a>
+            <a href="lifecycle.html" class="related-card">
+              <div class="card-title">실행 흐름 &amp; 생명주기</div>
+              <div class="card-desc">SystemScene에서 SubScene까지, 프로그램이 초기화되는 전체 흐름을 다룹니다.</div>
+              <span class="card-tag">Scene 계층</span>
+            </a>
+            <a href="async.html" class="related-card">
+              <div class="card-title">비동기 제어</div>
+              <div class="card-desc">AsyncContainer와 취소 전파. 코드 예시와 금지 패턴을 포함합니다.</div>
+              <span class="card-tag">필수 규칙</span>
+            </a>
+            <a href="communication.html" class="related-card">
+              <div class="card-title">Scene 간 통신</div>
+              <div class="card-desc">RequestRouter를 통한 Scene 간 통신 규칙과 코드 패턴을 다룹니다.</div>
+              <span class="card-tag">통신 패턴</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/nav.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

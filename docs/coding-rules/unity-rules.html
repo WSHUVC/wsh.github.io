@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unity 특수 규칙 - Octopus Studio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>Unity 특수 규칙</h1>
+          <p class="lead">
+            Unity 환경에서 Microsoft C# 컨벤션과 충돌하거나 추가로 고려해야 하는 부분을 정리합니다.
+          </p>
+        </header>
+
+        <div class="toc">
+          <div class="toc-title">이 페이지에서 다루는 내용</div>
+          <ul>
+            <li><a href="#serialize-field">SerializeField</a></li>
+            <li><a href="#event-methods">MonoBehaviour 이벤트 메서드</a></li>
+            <li><a href="#empty-events">빈 이벤트 메서드 삭제</a></li>
+            <li><a href="#component-caching">컴포넌트 캐싱</a></li>
+          </ul>
+        </div>
+
+        <!-- SerializeField -->
+        <h2 id="serialize-field">SerializeField</h2>
+        <p>
+          인스펙터에 노출할 필드는 <code>public</code> 대신 <code>[SerializeField] private</code>를 사용합니다.
+          외부 접근이 필요하면 프로퍼티로 제공합니다.
+        </p>
+
+        <div class="code-compare">
+          <div class="code-ok">
+            <div class="code-label">올바른 사용</div>
+<pre><code>public class Panel : MonoBehaviour
+{
+    [SerializeField]
+    private Transform _target;
+
+    [SerializeField]
+    private float _speed = 1f;
+
+    public Transform Target =&gt; _target;
+}</code></pre>
+          </div>
+          <div class="code-bad">
+            <div class="code-label">금지</div>
+<pre><code>public class Panel : MonoBehaviour
+{
+    public Transform target;
+    public float speed = 1f;
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- MonoBehaviour 이벤트 메서드 -->
+        <h2 id="event-methods">MonoBehaviour 이벤트 메서드</h2>
+        <p>
+          Unity 이벤트 메서드(<code>Awake</code>, <code>Start</code>, <code>Update</code> 등)는
+          <code>private</code>로 선언합니다.
+          단, 상속을 위해 <code>protected virtual</code>로 선언해야 하는 경우는 예외입니다.
+        </p>
+
+<pre><code>public class UIController : MonoBehaviour
+{
+    private void Awake()
+    {
+        Initialize();
+    }
+
+    private void OnEnable()
+    {
+        Subscribe();
+    }
+}</code></pre>
+
+        <!-- 빈 이벤트 메서드 삭제 -->
+        <h2 id="empty-events">빈 이벤트 메서드 삭제</h2>
+        <p>
+          본문이 비어 있는 Unity 이벤트 메서드는 반드시 삭제합니다.
+          빈 <code>Update</code>, <code>Start</code> 등도 Unity가 매 프레임 호출하므로 불필요한 성능 비용이 발생합니다.
+        </p>
+
+        <div class="code-compare">
+          <div class="code-ok">
+            <div class="code-label">올바른 사용</div>
+<pre><code>public class Enemy : MonoBehaviour
+{
+    private void Awake()
+    {
+        Initialize();
+    }
+
+    // Update가 필요 없으면 아예 선언하지 않는다.
+}</code></pre>
+          </div>
+          <div class="code-bad">
+            <div class="code-label">금지</div>
+<pre><code>public class Enemy : MonoBehaviour
+{
+    private void Awake()
+    {
+        Initialize();
+    }
+
+    // 빈 이벤트 메서드 — 삭제 대상
+    private void Start() { }
+
+    private void Update() { }
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="callout callout-warning">
+          <div class="callout-title">Unity 이벤트 메서드의 비용</div>
+          <p>
+            Unity는 <code>Update</code>, <code>LateUpdate</code>, <code>FixedUpdate</code> 등의 이벤트 메서드가
+            스크립트에 존재하면 내부 리스트에 등록하고 매 프레임 호출합니다.
+            본문이 비어 있어도 호출 비용은 동일합니다.
+            템플릿이 자동 생성한 빈 메서드는 즉시 삭제합니다.
+          </p>
+        </div>
+
+        <!-- 컴포넌트 캐싱 -->
+        <h2 id="component-caching">컴포넌트 캐싱</h2>
+        <p>
+          <code>GetComponent</code>를 반복 호출하지 않습니다. 초기화 시 캐싱합니다.
+        </p>
+
+<pre><code>private Renderer _renderer;
+
+private void Awake()
+{
+    _renderer = GetComponent&lt;Renderer&gt;();
+}</code></pre>
+
+        <!-- Related Pages -->
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="code-convention.html" class="related-card">
+              <div class="card-title">코드 컨벤션</div>
+              <div class="card-desc">C# 기본 명명 규칙, 코드 스타일, 파일 구조를 다룹니다.</div>
+              <span class="card-tag">이전 단계</span>
+            </a>
+            <a href="summary.html" class="related-card">
+              <div class="card-title">요약 테이블</div>
+              <div class="card-desc">전체 코드 작성 규칙을 한눈에 확인할 수 있는 요약 테이블입니다.</div>
+              <span class="card-tag">참조</span>
+            </a>
+            <a href="../architecture.html" class="related-card">
+              <div class="card-title">아키텍처 &amp; 구조</div>
+              <div class="card-desc">코드가 놓이는 위치를 결정하는 레이어 구조와 폴더 맵을 다룹니다.</div>
+              <span class="card-tag">다음 단계</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/nav.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

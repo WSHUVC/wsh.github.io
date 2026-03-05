@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>폴더 구조 - Octopus Studio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>폴더 구조</h1>
+          <p class="lead">
+            Assets/ 아래 전체 폴더 맵. 주요 폴더 목록과 각 폴더의 용도.
+          </p>
+        </header>
+
+        <h2>주요 폴더 목록</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>폴더</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>UVC/Base/</code></td>
+              <td>시스템 구성을 위한 기본 클래스나 추상 클래스, 인터페이스</td>
+            </tr>
+            <tr>
+              <td><code>UVC/Core/</code></td>
+              <td>직접적인 시스템 구성의 로직과 관련된 코드</td>
+            </tr>
+            <tr>
+              <td><code>UVC/Util/</code></td>
+              <td>연산 보조, 코딩 보조 코드</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 전체 폴더 맵 -->
+        <h2>전체 폴더 맵</h2>
+
+        <div class="folder-tree">Assets/
+├── Editor/               ← Engine Custom Editor 코드.
+├── DownloadAssets/       ← 외부 에셋. 최소한의 수정 외에 건드리지 않는다.
+├── Resources/            ← 스크립트와 관련 없는 에셋들만 포함.
+│   └── UITemplate/
+│       └── UVC/          ← UI Toolkit 템플릿 UI 리소스
+│           ├── Images/
+│           ├── CommonStyle/   ← 공통 uss
+│           ├── Buttons/
+│           ├── Icons/
+│           ├── Texts/
+│           ├── APanel/
+│           │   ├── APanel.uss
+│           │   └── APanel.uxml   ← 같은 폴더의 uss를 우선 사용
+│           └── BPanel/
+│               └── BPanel.uxml   ← 같은 폴더에 uss가 없으면 CommonStyle 사용
+├── Models/
+├── Materials/            ← 재질에 따라 폴더를 나눈다.
+│   ├── Metal/
+│   ├── Wood/
+│   ├── Paper/
+│   ├── Color/
+│   └── UnlitColor/
+├── Textures/             ← Materials와 마찬가지로 재질에 따라 폴더를 나눈다.
+│   └── Metal/
+│       └── Metal_0/
+│           ├── Metal_0_Normal
+│           └── Metal_0_Base
+├── Settings/             ← 유니티 내부 설정
+├── Scenes/
+│   ├── SystemScene.scene
+│   ├── AppScene.scene
+│   └── SubScenes/
+│       ├── StudioScene/
+│       │   └── TestScenes/  <span class="highlight">← 기능 추가 시 예제 Scene 필수 포함</span>
+│       └── TwinScene/
+│           └── TestScenes/  <span class="highlight">← 기능 추가 시 예제 Scene 필수 포함</span>
+├── TextMeshPro/             ← 건드리지 않는다.
+│   └── Fonts/
+└── Scripts/
+    └── <span class="highlight">UVC/</span>
+        ├── <span class="highlight">Base/</span>             ← 시스템 구성을 위한 기본 클래스나 추상 클래스, 인터페이스
+        ├── <span class="highlight">Core/</span>             ← 직접적인 시스템 구성 로직과 관련된 코드
+        └── <span class="highlight">Util/</span>             ← 연산 보조, 코딩 보조 코드</div>
+
+        <!-- 주요 규칙 -->
+        <h2>주요 규칙</h2>
+
+        <h3>UI 리소스</h3>
+        <ul>
+          <li>UI Toolkit 템플릿은 <code>Resources/UITemplate/UVC/</code> 아래에 위치</li>
+        </ul>
+
+        <h3>에셋 리소스</h3>
+        <ul>
+          <li><strong>Materials</strong>와 <strong>Textures</strong>는 재질에 따라 폴더를 나눕니다 (Metal, Wood, Paper 등)</li>
+          <li><code>DownloadAssets/</code>는 외부 에셋 전용. 최소한의 수정 외에 건드리지 않습니다. 수정되었을 경우 필히 내용을 기재합니다.</li>
+          <li><code>Resources/</code>에는 스크립트와 직접적으로 관련 없는 에셋들만 포함합니다.</li>
+        </ul>
+
+        <h3>Scene 파일</h3>
+        <ul>
+          <li>기능 추가 시 해당 기능의 <strong>예제 Scene을 반드시 포함</strong>합니다 (<code>TestScenes/</code>)</li>
+          <li>SystemScene과 AppScene은 <code>Scenes/</code> 루트에 위치</li>
+          <li>SubScene들은 <code>Scenes/SubScenes/</code> 아래 각자의 폴더에 위치</li>
+        </ul>
+
+        <h3>건드리지 않는 폴더</h3>
+        <ul>
+          <li><code>TextMeshPro/</code> &mdash; 건드리지 않습니다.</li>
+          <li><code>Settings/</code> &mdash; 유니티 내에서 사용되는 설정파일용 폴더</li>
+        </ul>
+
+        <!-- Related Pages -->
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="layers.html" class="related-card">
+              <div class="card-title">레이어 개념</div>
+              <div class="card-desc">폴더가 매핑되는 레이어 구조의 전체 개요.</div>
+              <span class="card-tag">선행 지식</span>
+            </a>
+            <a href="key-classes.html" class="related-card">
+              <div class="card-title">주요 클래스</div>
+              <div class="card-desc">각 폴더(네임스페이스)에 속하는 핵심 클래스 목록.</div>
+              <span class="card-tag">다음 단계</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/nav.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

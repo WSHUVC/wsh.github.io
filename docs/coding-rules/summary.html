@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>요약 테이블 - Octopus Studio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>요약 테이블</h1>
+          <p class="lead">
+            전체 코드 작성 규칙을 한눈에 확인할 수 있는 요약 테이블입니다.
+          </p>
+        </header>
+
+        <div class="toc">
+          <div class="toc-title">이 페이지에서 다루는 내용</div>
+          <ul>
+            <li><a href="#naming-summary">명명 규칙</a></li>
+            <li><a href="#code-summary">코드 &amp; 파일 규칙</a></li>
+            <li><a href="#unity-summary">Unity 특수 규칙</a></li>
+          </ul>
+        </div>
+
+        <!-- 명명 규칙 요약 -->
+        <h2 id="naming-summary">명명 규칙</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>대상</th>
+              <th>규칙</th>
+              <th>예시</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>클래스, 구조체</td>
+              <td>PascalCase</td>
+              <td><code>AssetLoader</code></td>
+            </tr>
+            <tr>
+              <td>인터페이스</td>
+              <td>I + PascalCase</td>
+              <td><code>IAsyncContainer</code></td>
+            </tr>
+            <tr>
+              <td>메서드</td>
+              <td>PascalCase</td>
+              <td><code>LoadModel</code></td>
+            </tr>
+            <tr>
+              <td>프로퍼티</td>
+              <td>PascalCase</td>
+              <td><code>IsCancelled</code></td>
+            </tr>
+            <tr>
+              <td>이벤트</td>
+              <td>PascalCase</td>
+              <td><code>OnCompleted</code></td>
+            </tr>
+            <tr>
+              <td>enum 타입/값</td>
+              <td>PascalCase</td>
+              <td><code>RouteStatus.Success</code></td>
+            </tr>
+            <tr>
+              <td>const, static readonly</td>
+              <td>PascalCase</td>
+              <td><code>MaxRetryCount</code></td>
+            </tr>
+            <tr>
+              <td>타입 파라미터</td>
+              <td>T + PascalCase</td>
+              <td><code>TResult</code></td>
+            </tr>
+            <tr>
+              <td>private/internal 필드</td>
+              <td>_camelCase</td>
+              <td><code>_retryCount</code></td>
+            </tr>
+            <tr>
+              <td>지역 변수</td>
+              <td>camelCase</td>
+              <td><code>modelData</code></td>
+            </tr>
+            <tr>
+              <td>파라미터</td>
+              <td>camelCase</td>
+              <td><code>filePath</code></td>
+            </tr>
+            <tr>
+              <td>네임스페이스</td>
+              <td>PascalCase</td>
+              <td><code>UVC.Core.Routing</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 코드 & 파일 규칙 요약 -->
+        <h2 id="code-summary">코드 &amp; 파일 규칙</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>규칙</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>들여쓰기</td>
+              <td>탭</td>
+            </tr>
+            <tr>
+              <td>중괄호</td>
+              <td>Allman 스타일 (새 줄)</td>
+            </tr>
+            <tr>
+              <td>접근 제한자</td>
+              <td>private 외 항상 명시</td>
+            </tr>
+            <tr>
+              <td>var</td>
+              <td>타입이 명확할 때만</td>
+            </tr>
+            <tr>
+              <td>문자열</td>
+              <td>보간 (<code>$""</code>) 우선</td>
+            </tr>
+            <tr>
+              <td>이름 참조</td>
+              <td><code>nameof</code> 사용</td>
+            </tr>
+            <tr>
+              <td>주석</td>
+              <td><code>//</code>만 사용, why를 적습니다</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Unity 특수 규칙 요약 -->
+        <h2 id="unity-summary">Unity 특수 규칙</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>규칙</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>인스펙터 필드</td>
+              <td><code>[SerializeField] private</code></td>
+            </tr>
+            <tr>
+              <td>이벤트 메서드 접근 수준</td>
+              <td><code>private</code> (상속 시 <code>protected virtual</code>)</td>
+            </tr>
+            <tr>
+              <td>빈 이벤트 메서드</td>
+              <td>즉시 삭제</td>
+            </tr>
+            <tr>
+              <td>GetComponent</td>
+              <td>초기화 시 캐싱</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Related Pages -->
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="code-convention.html" class="related-card">
+              <div class="card-title">코드 컨벤션</div>
+              <div class="card-desc">명명 규칙, 코드 스타일, 파일 구조의 상세 규칙을 다룹니다.</div>
+              <span class="card-tag">상세</span>
+            </a>
+            <a href="unity-rules.html" class="related-card">
+              <div class="card-title">Unity 특수 규칙</div>
+              <div class="card-desc">Unity 환경에서 추가로 고려해야 하는 코딩 규칙의 상세 내용.</div>
+              <span class="card-tag">상세</span>
+            </a>
+            <a href="../architecture.html" class="related-card">
+              <div class="card-title">아키텍처 &amp; 구조</div>
+              <div class="card-desc">코드가 놓이는 위치를 결정하는 레이어 구조와 폴더 맵을 다룹니다.</div>
+              <span class="card-tag">다음 단계</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/nav.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

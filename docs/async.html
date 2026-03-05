@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>비동기 제어 - Octopus Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>비동기 제어</h1>
+          <p class="lead">
+            모든 비동기 작업은 AsyncContainer를 통해서만 실행합니다. 직접 async/await 호출은 금지입니다.
+            이 규칙을 왜 지켜야 하는지, 어떻게 사용하는지 상세히 다룹니다.
+          </p>
+        </header>
+
+        <div class="toc">
+          <div class="toc-title">이 페이지에서 다루는 내용</div>
+          <ul>
+            <li><a href="#why">왜 AsyncContainer인가</a></li>
+            <li><a href="#cancellation">취소 전파</a></li>
+            <li><a href="#rules">비동기 규칙 요약</a></li>
+          </ul>
+        </div>
+
+        <!-- 왜 AsyncContainer인가 -->
+        <h2 id="why">왜 AsyncContainer인가</h2>
+        <p>
+          비동기는 프로그램의 흐름을 유연하게 하고 사용자 경험을 끌어올리는 데 필수적입니다.
+          다만 그 효용성만큼 위험이 산재한 기술이기도 합니다.
+        </p>
+
+        <div class="callout callout-danger">
+          <div class="callout-title">컨테이너를 거치지 않은 비동기는 유령입니다</div>
+          <p>
+            실행 중인지, 실패했는지, 얼마나 걸렸는지 아무도 모릅니다.
+            Scene이 파괴될 때 정리할 수도 없습니다.
+          </p>
+        </div>
+
+        <p>컨테이너를 거치면:</p>
+        <ul>
+          <li>어떤 Scene에서 어떤 작업이 돌아가고 있는지 <strong>식별</strong>할 수 있습니다.</li>
+          <li>소요 시간이 자동으로 <strong>측정</strong>됩니다.</li>
+          <li>에러가 컨테이너 단위로 <strong>집중 처리</strong>됩니다.</li>
+          <li>Scene이 파괴되면 해당 컨테이너의 모든 작업이 <strong>자동으로 취소</strong>됩니다.</li>
+        </ul>
+
+        <!-- 취소 전파 -->
+        <h2 id="cancellation">취소 전파</h2>
+        <p>
+          취소도 초기화와 마찬가지로 <strong>위에서 아래로</strong> 흘러갑니다.
+          하위가 취소되더라도 상위에는 영향이 없습니다. 단방향입니다.
+        </p>
+
+        <h3>시나리오: SubScene 언로드</h3>
+        <p>
+          AppScene이 A, B, C 세 가지 씬을 다루고 있습니다.
+          A와 B를 로드하고 정상적으로 초기화했습니다.
+          사용자가 A와 B 간 비동기 통신 기능을 호출한 직후,
+          B를 언로드하고 C를 불러오고자 하는 상황입니다.
+        </p>
+
+        <div class="callout callout-warning">
+          <div class="callout-title">이 시점에서 취소가 발생하는 대상</div>
+          <p>
+            1. A와 B 간의 비동기 통신<br>
+            2. B 자체적으로 실행 중인 비동기 기능들
+          </p>
+        </div>
+
+        <p><strong>고려해야 하는 부분:</strong></p>
+        <ul>
+          <li>B의 취소로 A에 문제가 생기지 않아야 합니다.</li>
+          <li>놓치는 비동기 함수 없이 모두 정상적으로 취소되어야 합니다.</li>
+        </ul>
+        <p>
+          B의 AsyncContainer가 취소되면 B 내부의 모든 비동기 작업이 정리됩니다.
+          A와의 통신은 RequestRouter를 경유하고 있으므로, B가 취소되면 A에게 취소 사실이 전달되지만 A의 컨테이너 자체에는 영향이 없습니다.
+        </p>
+
+        <h3>취소 범위 정리</h3>
+
+        <div class="flow-diagram">서브컨테이너 취소 (특정 작업 그룹만 취소)
+→ 해당 서브컨테이너의 비동기만 정리.
+  같은 Scene의 다른 서브컨테이너는 영향 없음.
+
+SubScene 취소 (Scene 언로드)
+→ 해당 Scene의 모든 서브컨테이너가 함께 정리.
+  다른 SubScene과 AppScene은 영향 없음.
+
+AppScene 취소 (프로그램 전환)
+→ 하위 모든 SubScene의 컨테이너가 함께 취소.
+
+SystemScene 취소 (프로그램 종료)
+→ AppScene 이하 전체 취소.</div>
+
+        <h3>재사용 규칙</h3>
+        <ul>
+          <li>취소된 컨테이너는 재사용할 수 없습니다.</li>
+          <li>자체 취소 후 재개가 필요하면 컨테이너의 <code>Reset</code>으로 새 토큰을 발급받습니다.</li>
+          <li>상위에 의해 취소된 경우에는 <strong>상위가 하위를 다시 초기화</strong>해야 합니다.</li>
+          <li>상위가 죽었는데 하위가 혼자 부활하는 것은 허용하지 않습니다.</li>
+        </ul>
+
+        <!-- 비동기 규칙 요약 -->
+        <h2 id="rules">비동기 규칙 요약</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>규칙</th>
+              <th>내용</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>컨테이너 필수</td>
+              <td>모든 비동기 작업은 <code>AsyncContainer.Run()</code>을 통해서만 실행</td>
+            </tr>
+            <tr>
+              <td>AsyncTask 클래스</td>
+              <td>작업은 <code>AsyncTask&lt;T&gt;</code>를 상속한 클래스 인스턴스로 정의</td>
+            </tr>
+            <tr>
+              <td>ct 전파</td>
+              <td><code>Execute</code>에서 받은 <code>CancellationToken</code>을 내부 비동기 호출에 반드시 전파</td>
+            </tr>
+            <tr>
+              <td>MonoBehaviour 금지</td>
+              <td><code>async void Start()</code> 같은 MonoBehaviour 직접 사용 금지</td>
+            </tr>
+            <tr>
+              <td>fire-and-forget 금지</td>
+              <td><code>_ = SomeMethodAsync();</code> 패턴 금지</td>
+            </tr>
+            <tr>
+              <td>Task.Run 금지</td>
+              <td><code>await Task.Run(() =&gt; ...)</code> 컨테이너 미경유 금지</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-danger">
+          <div class="callout-title">비동기 제어의 중요성</div>
+          <p>
+            이건 미리 안해놓으면 나중에 문제가 무조건 생깁니다. 장담할 수 있습니다.
+            한 번은 실수고 두 번은 습관입니다.
+          </p>
+        </div>
+
+        <!-- Related Pages -->
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="lifecycle.html" class="related-card">
+              <div class="card-title">실행 흐름 &amp; 생명주기</div>
+              <div class="card-desc">AsyncContainer가 초기화 흐름 속에서 어떻게 생성되는지 확인합니다.</div>
+              <span class="card-tag">선행 지식</span>
+            </a>
+            <a href="communication.html" class="related-card">
+              <div class="card-title">Scene 간 통신</div>
+              <div class="card-desc">비동기 취소가 Scene 간 통신(RequestRouter)에 어떻게 영향을 미치는지 다룹니다.</div>
+              <span class="card-tag">필수 연관</span>
+            </a>
+            <a href="architecture.html" class="related-card">
+              <div class="card-title">아키텍처 &amp; 구조</div>
+              <div class="card-desc">AsyncContainer가 속하는 레이어 구조를 확인합니다.</div>
+              <span class="card-tag">참고</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/nav.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

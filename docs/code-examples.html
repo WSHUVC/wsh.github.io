@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>코드 예시 - Octopus Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <button class="mobile-toggle" aria-label="메뉴 열기">&#9776;</button>
+  <div class="overlay"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+      <div class="content">
+
+        <header class="page-header">
+          <div class="breadcrumb" id="breadcrumb"></div>
+          <h1>코드 예시</h1>
+          <p class="lead">
+            SceneBase, AsyncContainer, AsyncTask, RequestRouter의 와 사용 패턴을 한곳에 모았습니다.
+            각 인터페이스의 상세 설명은 해당 페이지를 참고하세요.
+          </p>
+        </header>
+
+        <div class="toc">
+          <div class="toc-title">이 페이지에서 다루는 내용</div>
+          <ul>
+            <li><a href="#scene-base">SceneBase </a></li>
+            <li><a href="#async-container">AsyncContainer </a></li>
+            <li><a href="#async-task">AsyncTask </a></li>
+            <li><a href="#request-router">RequestRouter </a></li>
+            <li><a href="#caution">수정 시 주의사항</a></li>
+          </ul>
+        </div>
+
+        <!-- SceneBase  -->
+        <h2 id="scene-base">SceneBase </h2>
+        <p>
+          모든 Scene이 상속받는 추상 클래스입니다.
+          초기화와 비동기 제어의 기반이 됩니다.
+          <a href="lifecycle.html">실행 흐름 &amp; 생명주기 &rarr;</a>
+        </p>
+
+<pre><code>public abstract class SceneBase : MonoBehaviour
+{
+    protected IAsyncContainer Async { get; private set; }
+
+    // 상위 Scene이 호출한다. 하위에서 직접 호출 금지.
+    public async Task Initialize(CancellationToken parentToken)
+    {
+        Async = new AsyncContainer(parentToken, GetType().Name);
+        await OnInitialize();
+    }
+
+    protected abstract Task OnInitialize();
+
+    protected virtual void OnDestroy() =&gt; Async?.Cancel();
+}</code></pre>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Scene</th>
+              <th>토큰 출처</th>
+              <th>추가 책임</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SystemScene</strong></td>
+              <td>부모 토큰 없이 최상위 AsyncContainer 생성</td>
+              <td>프로그램 전체 생명주기의 뿌리</td>
+            </tr>
+            <tr>
+              <td><strong>AppScene</strong></td>
+              <td>SystemScene의 토큰을 받음</td>
+              <td>RequestRouter를 생성하고 소유</td>
+            </tr>
+            <tr>
+              <td><strong>SubScene</strong></td>
+              <td>AppScene의 토큰과 RequestRouter를 전달받음</td>
+              <td>자신의 AsyncContainer를 생성</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>올바른 사용 vs 금지 패턴</h3>
+
+        <div class="code-compare">
+          <div class="code-ok">
+            <div class="code-label">올바른 사용</div>
+<pre><code>public class StudioScene : SubScene
+{
+    protected override async Task OnInitialize()
+    {
+        var layout = await Async.Run(
+            new LoadEditorLayout());
+    }
+}</code></pre>
+          </div>
+          <div class="code-bad">
+            <div class="code-label">금지</div>
+<pre><code>public class StudioScene : SubScene
+{
+    // MonoBehaviour 직접 사용 금지
+    private async void Start()
+    {
+        // 컨테이너 미경유 금지
+        await LoadEditorLayoutAsync();
+    }
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- AsyncContainer  -->
+        <h2 id="async-container">AsyncContainer </h2>
+        <p>
+          모든 비동기 작업을 관리하는 컨테이너 인터페이스입니다.
+          <a href="async.html">비동기 제어 &rarr;</a>
+        </p>
+
+<pre><code>public interface IAsyncContainer
+{
+    Task&lt;TResult&gt; Run&lt;TResult&gt;(AsyncTask&lt;TResult&gt; task);
+    Task Run(AsyncTask task);
+
+    IAsyncContainer CreateChild(string name);
+
+    void Cancel();
+    void Reset();       // 자체 취소 후 재사용 시에만. 상위에 의한 취소 시 사용 불가.
+
+    bool IsCancelled { get; }
+}</code></pre>
+
+        <table>
+          <thead>
+            <tr>
+              <th>메서드</th>
+              <th>설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Run&lt;TResult&gt;(task)</code></td>
+              <td>AsyncTask를 실행하고 결과를 반환</td>
+            </tr>
+            <tr>
+              <td><code>Run(task)</code></td>
+              <td>반환값 없는 AsyncTask 실행</td>
+            </tr>
+            <tr>
+              <td><code>CreateChild(name)</code></td>
+              <td>서브컨테이너 생성. 부모 취소 시 함께 취소.</td>
+            </tr>
+            <tr>
+              <td><code>Cancel()</code></td>
+              <td>이 컨테이너와 모든 하위 작업 취소</td>
+            </tr>
+            <tr>
+              <td><code>Reset()</code></td>
+              <td>자체 취소 후 재사용 시에만. 상위에 의한 취소 시 사용 불가.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- AsyncTask  -->
+        <h2 id="async-task">AsyncTask </h2>
+        <p>
+          비동기 작업 단위를 정의하는 추상 클래스입니다.
+          <a href="async.html#async-task">AsyncTask 사용법 &rarr;</a>
+        </p>
+
+<pre><code>public abstract class AsyncTask&lt;TResult&gt;
+{
+    // ct는 AsyncContainer가 제공. 내부 비동기 호출에 반드시 전파.
+    protected abstract Task&lt;TResult&gt; Execute(CancellationToken ct);
+}
+
+// 반환값이 없는 경우
+public abstract class AsyncTask
+{
+    protected abstract Task Execute(CancellationToken ct);
+}</code></pre>
+
+        <h3>장점</h3>
+        <ul>
+          <li>작업 이름은 클래스 타입에서 자동 추출됩니다. 문자열 불필요.</li>
+          <li>매개변수는 클래스 프로퍼티로 정의합니다. 뭘 넘겨야 하는지 명확합니다.</li>
+          <li>반환 타입은 제네릭으로 고정됩니다. 캐스팅 불필요.</li>
+        </ul>
+
+        <h3>올바른 사용 vs 금지 패턴</h3>
+
+        <div class="code-compare">
+          <div class="code-ok">
+            <div class="code-label">올바른 사용</div>
+<pre><code>class LoadModel : AsyncTask&lt;ModelData&gt;
+{
+    public string Path { get; init; }
+
+    protected override async Task&lt;ModelData&gt;
+        Execute(CancellationToken ct)
+    {
+        var file = await DownloadFile(
+            Path, ct);    // ct 전파
+        return ParseModel(file);
+    }
+}
+
+var data = await Async.Run(
+    new LoadModel { Path = path });</code></pre>
+          </div>
+          <div class="code-bad">
+            <div class="code-label">금지</div>
+<pre><code>// 컨테이너 미경유
+var data = await LoadModelAsync(path);
+
+// 컨테이너 미경유
+var data = await Task.Run(
+    () =&gt; LoadModel());
+
+// fire-and-forget 금지
+_ = SomeMethodAsync();</code></pre>
+          </div>
+        </div>
+
+        <!-- RequestRouter  -->
+        <h2 id="request-router">RequestRouter </h2>
+        <p>
+          SubScene 간 통신을 중개하는 라우터 인터페이스입니다.
+          통신도 클래스 인스턴스로 정의하며, <strong>타입 자체가 채널</strong>이 됩니다.
+          <a href="communication.html">Scene 간 통신 &rarr;</a>
+        </p>
+
+<pre><code>public enum RouteStatus
+{
+    Pending,
+    Success,
+    Failed,
+    CancelledBySender,
+    CancelledByReceiver
+}
+
+public abstract class RouteRequest&lt;TResult&gt;
+{
+    // 요청 파라미터는 하위 클래스의 프로퍼티로 정의한다.
+}
+
+public sealed class RouteResponse&lt;TResult&gt;
+{
+    public RouteStatus Status { get; }
+    public TResult Result { get; }      // Success일 때만 유효
+    public Exception Error { get; }     // Failed일 때만 유효
+}
+
+public interface IRequestRouter
+{
+    // 발신. senderCt 취소 시 수신 측 ct도 취소.
+    Task&lt;RouteResponse&lt;TResult&gt;&gt; Request&lt;TResult&gt;(
+        RouteRequest&lt;TResult&gt; request,
+        CancellationToken senderCt = default);
+
+    // 수신 등록. 타입 하나당 핸들러 하나.
+    void Register&lt;TRequest, TResult&gt;(
+        Func&lt;TRequest, CancellationToken, Task&lt;TResult&gt;&gt; handler)
+        where TRequest : RouteRequest&lt;TResult&gt;;
+
+    void Unregister&lt;TRequest, TResult&gt;()
+        where TRequest : RouteRequest&lt;TResult&gt;;
+}</code></pre>
+
+        <h3>실사용 예시</h3>
+
+        <h4>1. 요청 정의</h4>
+<pre><code>class PreviewRequest : RouteRequest&lt;PreviewResult&gt;
+{
+    public string TargetId { get; init; }
+}</code></pre>
+
+        <h4>2. 발신 (StudioScene)</h4>
+<pre><code>var response = await Router.Request(
+    new PreviewRequest { TargetId = "pump-01" }, ct);
+
+if (response.Status == RouteStatus.Success)
+    ShowPreview(response.Result);</code></pre>
+
+        <h4>3. 수신 등록 (TwinScene)</h4>
+<pre><code>Router.Register&lt;PreviewRequest, PreviewResult&gt;(async (req, ct) =&gt;
+{
+    return await GeneratePreview(req.TargetId, ct);
+});</code></pre>
+
+        <h3>올바른 사용 vs 금지 패턴</h3>
+
+        <div class="code-compare">
+          <div class="code-ok">
+            <div class="code-label">올바른 사용</div>
+<pre><code>// 발신
+var response = await Router.Request(
+    new PreviewRequest {
+        TargetId = "pump-01"
+    }, ct);
+
+if (response.Status == RouteStatus.Success)
+    ShowPreview(response.Result);
+
+// 수신 등록
+Router.Register&lt;PreviewRequest,
+    PreviewResult&gt;(async (req, ct) =&gt;
+{
+    return await GeneratePreview(
+        req.TargetId, ct);
+});</code></pre>
+          </div>
+          <div class="code-bad">
+            <div class="code-label">금지</div>
+<pre><code>// SubScene 직접 호출 금지
+twinScene.GeneratePreview("pump-01");
+
+// 직접 참조 금지
+var twin = FindObjectOfType&lt;TwinScene&gt;();
+twin.DoSomething();
+
+// Router 미경유 이벤트 금지
+EventBus.Publish(new PreviewEvent());</code></pre>
+          </div>
+        </div>
+
+        <!-- 수정 시 주의사항 -->
+        <h2 id="caution">수정 시 주의사항</h2>
+        <p>
+          이 계약들은 모든 기능 코드가 의존하는 기반입니다.
+          변경 시 영향 범위를 반드시 확인합니다.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>변경 대상</th>
+              <th>영향 범위</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>SceneBase.Initialize</code> 시그니처</td>
+              <td>모든 Scene 초기화 코드</td>
+            </tr>
+            <tr>
+              <td><code>Async.Run</code> 시그니처</td>
+              <td>모든 비동기 호출부</td>
+            </tr>
+            <tr>
+              <td><code>Router.Request</code> / <code>Router.Register</code></td>
+              <td>모든 Scene 간 통신 코드</td>
+            </tr>
+            <tr>
+              <td>통신 객체 상태 (RouteStatus)</td>
+              <td>모든 응답 처리 코드</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Related Pages -->
+        <div class="related-pages">
+          <h3>관련 페이지</h3>
+          <div class="related-cards">
+            <a href="lifecycle.html" class="related-card">
+              <div class="card-title">실행 흐름 &amp; 생명주기</div>
+              <div class="card-desc">SceneBase의 초기화 흐름과 Scene 계층 관계를 다룹니다.</div>
+              <span class="card-tag">선행 지식</span>
+            </a>
+            <a href="async.html" class="related-card">
+              <div class="card-title">비동기 제어</div>
+              <div class="card-desc">AsyncContainer의 필요성, 취소 전파, 비동기 규칙을 다룹니다.</div>
+              <span class="card-tag">필수 연관</span>
+            </a>
+            <a href="communication.html" class="related-card">
+              <div class="card-title">Scene 간 통신</div>
+              <div class="card-desc">RequestRouter의 통신 원칙, 통신 객체와 상태를 다룹니다.</div>
+              <span class="card-tag">필수 연관</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/nav.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
